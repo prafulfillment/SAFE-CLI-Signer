@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+"""signwell — pipeable CLI entry point for sending SignWell signature requests."""
+
+from signwell_send import main
+
+if __name__ == "__main__":
+    main()

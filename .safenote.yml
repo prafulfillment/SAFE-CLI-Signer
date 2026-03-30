@@ -1,0 +1,17 @@
+# ~/.safenote.yml — safenote configuration
+# Company / issuer details
+company:
+  name: "Sarama Inc"
+  state_of_incorporation: "Delaware"
+
+# Your (signer) details
+signer:
+  name: "Praful Mathur"
+  email: "praful@sarama.ai"
+  title: "CEO"
+  signature_image: "~/signature.png" # path to signature image (PNG/JPG)
+
+# Default SAFE terms (can be overridden on CLI)
+defaults:
+  type: "mfn" # valuation_cap | discount | cap_and_discount | mfn
+  governing_law: "Delaware"
