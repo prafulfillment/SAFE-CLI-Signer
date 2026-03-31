@@ -25,7 +25,7 @@ import urllib.error
 import urllib.request
 
 API_URL = "https://www.signwell.com/api/v1/documents/"
-DEBUG = True
+DEBUG = False
 
 
 def parse_args(argv=None):

@@ -21,11 +21,15 @@ from reportlab.lib.units import inch
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, PageBreak, Image,
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    PageBreak,
+    Image,
 )
 from reportlab.lib import colors
 
-TEMPLATE_DIR = Path(__file__).parent / "templates"
+TEMPLATE_DIR = Path(__file__).parent.parent / "templates"
 
 TEMPLATE_FILES = {
     "valuation_cap": "valuation_cap.docx",
@@ -45,6 +49,7 @@ def fmt_money(val):
 # ---------------------------------------------------------------------------
 # DOCX text replacement
 # ---------------------------------------------------------------------------
+
 
 def _replace_in_paragraph(paragraph, old, new):
     """Replace *old* with *new* inside a single paragraph, across runs."""
@@ -101,6 +106,7 @@ def _replace_nth(doc, old, new, n):
 # DOCX → filled Document
 # ---------------------------------------------------------------------------
 
+
 def _fill_placeholders(doc, p):
     """Replace all bracket placeholders in the loaded DOCX template."""
     _replace_in_doc(doc, "[Company Name]", p.get("company_name", ""))
@@ -108,10 +114,12 @@ def _fill_placeholders(doc, p):
     _replace_in_doc(doc, "[COMPANY]", p.get("company_name", ""))
     _replace_in_doc(doc, "[Investor Name]", p.get("investor_name", ""))
     _replace_in_doc(doc, "[Date of Safe]", p.get("date", ""))
-    _replace_in_doc(doc, "[State of Incorporation]",
-                    p.get("state_of_incorporation", "Delaware"))
-    _replace_in_doc(doc, "[Governing Law Jurisdiction]",
-                    p.get("governing_law", "Delaware"))
+    _replace_in_doc(
+        doc, "[State of Incorporation]", p.get("state_of_incorporation", "Delaware")
+    )
+    _replace_in_doc(
+        doc, "[Governing Law Jurisdiction]", p.get("governing_law", "Delaware")
+    )
     # [name]/[title] appear twice: first for company signer, second for investor
     _replace_nth(doc, "[name]", p.get("signer_name", ""), 1)
     _replace_nth(doc, "[title]", p.get("signer_title", ""), 1)
@@ -142,51 +150,88 @@ def _fill_placeholders(doc, p):
 # ReportLab styles
 # ---------------------------------------------------------------------------
 
+
 def _get_styles():
     base = getSampleStyleSheet()
     return {
         "disclaimer": ParagraphStyle(
-            "Disclaimer", parent=base["Normal"],
-            fontSize=7.5, leading=9, alignment=TA_CENTER,
-            fontName="Times-Bold", spaceAfter=12,
+            "Disclaimer",
+            parent=base["Normal"],
+            fontSize=7.5,
+            leading=9,
+            alignment=TA_CENTER,
+            fontName="Times-Bold",
+            spaceAfter=12,
         ),
         "company_header": ParagraphStyle(
-            "CompanyHeader", parent=base["Normal"],
-            fontSize=12, leading=15, alignment=TA_CENTER,
-            fontName="Times-Bold", spaceBefore=12, spaceAfter=6,
+            "CompanyHeader",
+            parent=base["Normal"],
+            fontSize=12,
+            leading=15,
+            alignment=TA_CENTER,
+            fontName="Times-Bold",
+            spaceBefore=12,
+            spaceAfter=6,
         ),
         "title": ParagraphStyle(
-            "SafeTitle", parent=base["Title"],
-            fontSize=14, leading=18, alignment=TA_CENTER,
-            fontName="Times-Bold", spaceAfter=2,
+            "SafeTitle",
+            parent=base["Title"],
+            fontSize=14,
+            leading=18,
+            alignment=TA_CENTER,
+            fontName="Times-Bold",
+            spaceAfter=2,
         ),
         "subtitle": ParagraphStyle(
-            "SafeSubtitle", parent=base["Normal"],
-            fontSize=12, leading=15, alignment=TA_CENTER,
-            fontName="Times-Bold", spaceAfter=12,
+            "SafeSubtitle",
+            parent=base["Normal"],
+            fontSize=12,
+            leading=15,
+            alignment=TA_CENTER,
+            fontName="Times-Bold",
+            spaceAfter=12,
         ),
         "section_heading": ParagraphStyle(
-            "SectionHeading", parent=base["Normal"],
-            fontSize=10, leading=13, fontName="Times-Bold",
-            spaceBefore=12, spaceAfter=6,
+            "SectionHeading",
+            parent=base["Normal"],
+            fontSize=10,
+            leading=13,
+            fontName="Times-Bold",
+            spaceBefore=12,
+            spaceAfter=6,
         ),
         "body": ParagraphStyle(
-            "Body", parent=base["Normal"],
-            fontSize=10, leading=13, fontName="Times-Roman",
-            alignment=TA_JUSTIFY, spaceAfter=6,
+            "Body",
+            parent=base["Normal"],
+            fontSize=10,
+            leading=13,
+            fontName="Times-Roman",
+            alignment=TA_JUSTIFY,
+            spaceAfter=6,
         ),
         "body_indent": ParagraphStyle(
-            "BodyIndent", parent=base["Normal"],
-            fontSize=10, leading=13, fontName="Times-Roman",
-            alignment=TA_JUSTIFY, spaceAfter=4, leftIndent=36,
+            "BodyIndent",
+            parent=base["Normal"],
+            fontSize=10,
+            leading=13,
+            fontName="Times-Roman",
+            alignment=TA_JUSTIFY,
+            spaceAfter=4,
+            leftIndent=36,
         ),
         "sig_label": ParagraphStyle(
-            "SigLabel", parent=base["Normal"],
-            fontSize=10, leading=13, fontName="Times-Roman",
+            "SigLabel",
+            parent=base["Normal"],
+            fontSize=10,
+            leading=13,
+            fontName="Times-Roman",
         ),
         "sig_value": ParagraphStyle(
-            "SigValue", parent=base["Normal"],
-            fontSize=10, leading=13, fontName="Times-Bold",
+            "SigValue",
+            parent=base["Normal"],
+            fontSize=10,
+            leading=13,
+            fontName="Times-Bold",
         ),
     }
 
@@ -194,6 +239,7 @@ def _get_styles():
 # ---------------------------------------------------------------------------
 # DOCX runs → ReportLab markup
 # ---------------------------------------------------------------------------
+
 
 def _runs_to_markup(runs):
     """Convert DOCX runs to ReportLab Paragraph XML markup."""
@@ -242,16 +288,19 @@ def _classify(para, params):
 # Signature page (ReportLab)
 # ---------------------------------------------------------------------------
 
+
 def _build_signature_page(p, styles):
     elements = []
     s = styles
 
     elements.append(Spacer(1, 20))
-    elements.append(Paragraph(
-        "IN WITNESS WHEREOF, the undersigned have caused this "
-        "Safe to be duly executed and delivered.",
-        s["body"],
-    ))
+    elements.append(
+        Paragraph(
+            "IN WITNESS WHEREOF, the undersigned have caused this "
+            "Safe to be duly executed and delivered.",
+            s["body"],
+        )
+    )
     elements.append(Spacer(1, 16))
 
     # --- COMPANY ---
@@ -262,11 +311,12 @@ def _build_signature_page(p, styles):
     if sig_path and os.path.isfile(sig_path):
         try:
             from reportlab.lib.utils import ImageReader
+
             reader = ImageReader(sig_path)
             iw, ih = reader.getSize()
             max_w, max_h = 1.5 * inch, 0.5 * inch
             scale = min(max_w / iw, max_h / ih, 1.0)
-            img = Image(sig_path, width=iw * scale, height=ih * scale, hAlign='LEFT')
+            img = Image(sig_path, width=iw * scale, height=ih * scale, hAlign="LEFT")
             elements.append(img)
         except Exception:
             elements.append(Spacer(1, 24))
@@ -281,10 +331,13 @@ def _build_signature_page(p, styles):
         addr = f"Address: {p['company_address_line1']}"
         elements.append(Paragraph(addr, s["sig_label"]))
     if p.get("company_address_line2"):
-        elements.append(Paragraph(
-            f"\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0"
-            f"{p['company_address_line2']}", s["sig_label"],
-        ))
+        elements.append(
+            Paragraph(
+                f"\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0"
+                f"{p['company_address_line2']}",
+                s["sig_label"],
+            )
+        )
     if p.get("company_email"):
         elements.append(Paragraph(f"Email: {p['company_email']}", s["sig_label"]))
 
@@ -311,14 +364,20 @@ def _build_signature_page(p, styles):
 
     if p.get("investor_address_line1"):
         elements.append(Spacer(1, 4))
-        elements.append(Paragraph(
-            f"Address: {p['investor_address_line1']}", s["sig_label"],
-        ))
+        elements.append(
+            Paragraph(
+                f"Address: {p['investor_address_line1']}",
+                s["sig_label"],
+            )
+        )
     if p.get("investor_address_line2"):
-        elements.append(Paragraph(
-            f"\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0"
-            f"{p['investor_address_line2']}", s["sig_label"],
-        ))
+        elements.append(
+            Paragraph(
+                f"\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0"
+                f"{p['investor_address_line2']}",
+                s["sig_label"],
+            )
+        )
     if p.get("investor_email"):
         elements.append(Paragraph(f"Email: {p['investor_email']}", s["sig_label"]))
 
@@ -329,6 +388,7 @@ def _build_signature_page(p, styles):
 # Public API
 # ---------------------------------------------------------------------------
 
+
 def generate_safe_pdf(p: dict, output_path: str):
     """Generate a SAFE note PDF from the official YC DOCX template."""
 
@@ -336,8 +396,10 @@ def generate_safe_pdf(p: dict, output_path: str):
     template_name = TEMPLATE_FILES.get(safe_type)
     if not template_name:
         supported = ", ".join(TEMPLATE_FILES)
-        print(f"Error: unsupported SAFE type '{safe_type}'. "
-              f"Supported: {supported}", file=sys.stderr)
+        print(
+            f"Error: unsupported SAFE type '{safe_type}'. Supported: {supported}",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     template_path = TEMPLATE_DIR / template_name
